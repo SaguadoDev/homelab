@@ -194,6 +194,7 @@ RUTAS_HOME=(
   Combina/docker-compose.yml
   bot/.env
   .config/hexwatch.env
+  .config/cocina-avisos
   .config/rclone/rclone.conf
   .gitconfig
   .bashrc

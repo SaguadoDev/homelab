@@ -137,7 +137,7 @@ repo, para que [`restaurar-servidor.sh`](recuperacion.md) pueda dejar una
 Ubuntu limpia igual que esta: la identidad de Tailscale
 (`tailscaled.state`: clave del nodo, IP, nombre, `serve`), la
 configuración de AdGuard, los dos cron, los `.env` (y `~/.config/hexwatch.env`
-con el `config.json` de hexwatch) y los composes **tal y
+con el `config.json` de hexwatch, y `~/.config/cocina-avisos`) y los composes **tal y
 como corren** (no la versión saneada del repo), la red del host (netplan,
 resolved, `daemon.json`, sysctl), las claves SSH del host, `rclone.conf`,
 dotfiles y la memoria de Claude Code; más un manifiesto (paquetes, snaps,

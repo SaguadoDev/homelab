@@ -372,6 +372,33 @@ escribiendo ([decisiones §17](decisiones.md#17-la-copia-de-hexwatch-entra-como-
 
 ---
 
+## Lanzador de avisos — tarea horaria
+
+**Resuelve:** que los avisos de una app propia salgan a su hora. Los envía
+una tarea alojada fuera, cuyo programador no es puntual; aquí solo se le da
+la salida, cada hora en punto.
+
+| | |
+|---|---|
+| Ejecución | cron de `server`, `0 4-23 * * *`: una sola petición HTTPS |
+| Código | Repo privado aparte, aquí solo el lanzador |
+| Red | Solo salida: ni puerto, ni contenedor, ni `tailscale serve` |
+| Configuración | `~/.config/cocina-avisos` (0600), fuera de cualquier repo |
+| Log | `~/.local/state/cocina-avisos.log`, vacío si todo va bien |
+| Copia | Va en la del sistema ([backups](backups.md)) |
+
+**El destino no se escribe aquí**, como el repo de hexwatch: vive solo en el
+crontab. La credencial tampoco está en él: `curl` la lee de su fichero, así
+que no sale en el log ni en la lista de procesos.
+
+**Las horas 4-23 son a propósito**: valen con el servidor en UTC o en hora
+de Madrid.
+
+**Si dejan de llegar avisos**, mirar el log. Un 401 es la credencial
+caducada: se sustituye el fichero, sin tocar el cron.
+
+---
+
 ## Bot de Telegram — monitorización
 
 **Resuelve:** saber que algo se ha caído sin tener que mirar. Es toda la
