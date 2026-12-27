@@ -97,9 +97,8 @@ y ahí llevaba meses viviendo la configuración. Los directorios que sí se
 habían preparado a mano estaban vacíos.
 
 **Solución.** Rutas relativas al directorio del compose (`./conf`,
-`./work`). El compose de este repositorio ya lleva la corrección;
-**aplicarla en la máquina está pendiente**, porque mover los datos implica
-recrear el contenedor y dejar sin DNS a la casa durante unos segundos.
+`./work`). Aplicada en la máquina el 18 de septiembre de 2026: los datos
+viven en `~/adguard`.
 
 **Lección.** Que algo funcione no significa que esté como uno cree. Un
 respaldo de la carpeta "correcta" habría copiado un directorio vacío y
@@ -317,7 +316,7 @@ docker restart combina-api opengym-api opengym-web server-api-1
 ```
 
 Para que no dependa de ese automatismo, lo explícito es fijarlo en
-`/etc/docker/daemon.json` — pendiente:
+`/etc/docker/daemon.json`, ya aplicado:
 
 ```json
 { "dns": ["1.1.1.1", "8.8.8.8"] }

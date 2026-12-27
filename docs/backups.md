@@ -108,8 +108,8 @@ contenido de terceros que el contenedor `opengym-media` vuelve a descargar
 solo en el primer arranque.
 
 **Combina** — `pg_dump --format=custom --no-owner` de la base `armario`, el
-directorio `data/prendas/` con los WebP, y el `docker-compose.yml` con su
-`.env`. El `.env` lleva la contraseña de Postgres y el secreto del JWT:
+contenido de `data/prendas/` (los WebP, sueltos en `data/` dentro del tar) y
+el `docker-compose.yml` con su `.env`. El `.env` lleva la contraseña de Postgres y el secreto del JWT:
 restaurar sin el secreto no pierde datos —el refresh es opaco y se valida
 contra la tabla `sesiones`, no contra él—, pero sin la contraseña de la base
 hay que rehacer el rol a mano.
@@ -226,12 +226,15 @@ docker exec -i <contenedor-postgres> psql -U <superusuario> -d postgres \
 docker exec -i <contenedor-postgres> pg_restore -U armario_user -d armario \
   --no-owner < armario/armario.dump
 
-cd armario                                # data/, docker-compose.yml y .env
-docker compose up -d
+# Las fotos: en el tar van sueltas en data/, la API las lee de data/prendas/
+mkdir -p ~/Combina/data/prendas
+cp -a armario/data/. ~/Combina/data/prendas/
+
+cd ~/Combina && docker compose up -d --build
 ```
 
-Las fotos salen del tar ya en `data/prendas/`, que es justo donde las espera
-el bind mount. Para comprobar que base y disco cuadran después de restaurar:
+El `.env` y el `docker-compose.yml` también van en el tar, por si el clon no
+los tuviera. Para comprobar que base y disco cuadran después de restaurar:
 `docker compose exec armario-api node dist/server/src/limpiar-huerfanas.js`
 (en seco) debe decir cero huérfanas.
 

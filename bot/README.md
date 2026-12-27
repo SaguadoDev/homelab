@@ -84,9 +84,10 @@ python3 -m venv venv
 ./venv/bin/pip install -r requirements.txt
 cp .env.example .env && $EDITOR .env
 
-sudo cp ../systemd/homelab-bot.service /etc/systemd/system/
+sudo ln -sfn /home/homelab/homelab/systemd/server-bot.service \
+             /etc/systemd/system/server-bot.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now homelab-bot
+sudo systemctl enable --now server-bot
 ```
 
 ## Deuda conocida

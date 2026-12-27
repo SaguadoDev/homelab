@@ -58,13 +58,15 @@ vez consulta `1.1.1.1` y `8.8.8.8`. Para que ese stub pueda existir, AdGuard
 **no puede escuchar en `0.0.0.0`**: en `network_mode: host` el comodín ocupa
 todas las direcciones de la máquina, el loopback entero incluido, y ahí está
 `127.0.0.53`.
-Por eso `bind_hosts` es la IP de LAN concreta y no el comodín.
+Por eso `bind_hosts` son IPs concretas y no el comodín: la de la LAN y,
+desde la [§13](#13-adguard-como-dns-del-tailnet-no-solo-de-la-lan), la de
+Tailscale.
 
 El montaje se sostiene sobre tres piezas que hay que mirar juntas:
 
 | Pieza | Valor | Si se rompe |
 |---|---|---|
-| `bind_hosts` de AdGuard | `192.168.1.50` | el stub no puede bindear |
+| `bind_hosts` de AdGuard | `192.168.1.50` y `<IP_TAILSCALE>` | el stub no puede bindear |
 | `DNSStubListener` | `yes` (por defecto) | no hay `127.0.0.53` |
 | `/etc/resolv.conf` | symlink a `stub-resolv.conf` | tailscaled pasa a modo directo |
 
@@ -102,8 +104,9 @@ local en HTTP plano, saltándose Tailscale.
 Estar dentro de casa no es una credencial. Una wifi de invitados, una TV
 con firmware de 2019 o el portátil de una visita están en esa misma red.
 
-La única excepción es AdGuard, que **tiene** que escuchar en la LAN para
-hacer de DNS, y Cockpit, que está pendiente de corregir.
+Hay dos excepciones: AdGuard, que **tiene** que escuchar en la LAN para
+hacer de DNS, y Cockpit, que se queda en la LAN a propósito
+([§14](#14-copia-del-sistema-reproducible-en-vez-de-imagen-de-disco)).
 
 ---
 

@@ -558,19 +558,37 @@ if toca_fase 9; then fase 9 "Combina (base armario en el Postgres compartido + A
     mkdir -p "$TRABAJO/armario" && tar -xzf "$TRABAJO/armario.tar.gz" -C "$TRABAJO/armario"
     DUMP=$(find "$TRABAJO/armario" -name '*.dump' | head -1)
     [ -n "$DUMP" ] || fallo "la copia de Combina no trae ningún .dump"
+    # Las fotos, antes que la base: si algo falla a medias, la base sigue
+    # vacía y relanzar la fase lo repite todo. backup-combina.sh guarda los
+    # WebP sueltos en data/, no en data/prendas/; se aceptan las dos formas.
+    FOTOS="$TRABAJO/armario/data"
+    [ -d "$FOTOS/prendas" ] && FOTOS="$FOTOS/prendas"
+    if [ -d "$FOTOS" ]; then
+      cp -a "$FOTOS/." "$CB/data/prendas/"
+      chown -R "$USUARIO:$USUARIO" "$CB/data"
+    fi
     docker cp "$DUMP" server-postgres-1:/tmp/armario.dump
     docker exec server-postgres-1 pg_restore -U "$ARM_USER" -d "$ARM_DB" --no-owner /tmp/armario.dump
     docker exec server-postgres-1 rm -f /tmp/armario.dump
-    if [ -d "$TRABAJO/armario/data/prendas" ]; then
-      cp -a "$TRABAJO/armario/data/prendas/." "$CB/data/prendas/"
-      chown -R "$USUARIO:$USUARIO" "$CB/data"
-    fi
-    ok "pg_restore de $ARM_DB, $(find "$CB/data/prendas" -type f | wc -l) fotos"
+    ok "pg_restore de $ARM_DB"
   fi
   ( cd "$CB" && como_usuario docker compose up -d --build 2>&1 | tail -3 | sed 's/^/     /' )
   esperar "API de Combina healthy" 180 compose_healthy combina-api
   N=$(docker exec server-postgres-1 psql -tAq -U "$ARM_USER" -d "$ARM_DB" -c "select count(*) from prendas" 2>/dev/null || echo '?')
   ok "prendas en la base: $N"
+  # Base y disco tienen que cuadrar: cada foto que cita la base, en su sitio.
+  if CITADAS=$(docker exec server-postgres-1 psql -tAq -U "$ARM_USER" -d "$ARM_DB" -c "select imagen_remota from prendas where deleted_at is null and imagen_remota is not null"); then
+    TOTAL=0; FALTAN=0
+    while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      TOTAL=$((TOTAL + 1))
+      [ -f "$CB/data/prendas/$f" ] || FALTAN=$((FALTAN + 1))
+    done <<< "$CITADAS"
+    if [ "$FALTAN" = 0 ]; then ok "fotos: $TOTAL de $TOTAL en data/prendas"
+    else log "[WARN] faltan $FALTAN de $TOTAL fotos en data/prendas: sacarlas a mano de la copia (docs/backups.md)"; fi
+  else
+    log "[WARN] no se pudo comprobar si faltan fotos"
+  fi
 fi
 
 # ═════════════════════════════════════════════════════════════════════════
